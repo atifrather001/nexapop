@@ -1,6 +1,6 @@
-/* LexiPop - pronunciation playback with offline TTS fallback */
+/* Nexapop - pronunciation playback with offline TTS fallback */
 
-/** Windows voice chain per language (Urdu and missing Arabic fall back to LexiPop's own voices). */
+/** Windows voice chain per language (Urdu and missing Arabic fall back to Nexapop's own voices). */
 const VOICE_FALLBACKS: Record<string, string[]> = {
   ur: ["ur"], // never substitute another language's voice for Urdu
   ar: ["ar"],
@@ -34,13 +34,13 @@ export function listVoices(): string[] {
   return loadVoices().map((v) => `${v.name} [${v.lang}]`);
 }
 
-/** Languages with an offline voice bundled with LexiPop (Urdu, Arabic). */
+/** Languages with an offline voice bundled with Nexapop (Urdu, Arabic). */
 const OFFLINE_LANGS = new Set(["ur", "ar"]);
 let currentAudio: HTMLAudioElement | null = null;
 
-/** Play text with LexiPop's own bundled voice (main process makes a WAV). */
+/** Play text with Nexapop's own bundled voice (main process makes a WAV). */
 async function speakOffline(text: string, lang: string): Promise<boolean> {
-  const tts = (window as any).lexipop?.tts;
+  const tts = (window as any).nexapop?.tts;
   if (!tts?.speak) return false;
   try {
     const wav: Uint8Array | null = await tts.speak(text, lang);
@@ -53,13 +53,13 @@ async function speakOffline(text: string, lang: string): Promise<boolean> {
     await audio.play();
     return true;
   } catch (err) {
-    console.error("[LexiPop] offline voice failed:", err);
+    console.error("[Nexapop] offline voice failed:", err);
     return false;
   }
 }
 
 /**
- * Speak text: the installed Windows voice when there is one, otherwise LexiPop's bundled
+ * Speak text: the installed Windows voice when there is one, otherwise Nexapop's bundled
  * offline voice (Urdu always, Arabic on PCs without the Arabic speech pack).
  * Returns false only when nothing can speak this language.
  */
@@ -74,7 +74,7 @@ export function speakWord(word: string, lang = "en"): boolean {
       void speakOffline(word, lang);
       return true;
     }
-    console.warn(`[LexiPop] no voice installed for "${lang}". Installed:`, listVoices());
+    console.warn(`[Nexapop] no voice installed for "${lang}". Installed:`, listVoices());
     return false; // don't let Chromium mis-read it with the default English voice
   }
   try {
@@ -85,7 +85,7 @@ export function speakWord(word: string, lang = "en"): boolean {
     window.speechSynthesis.speak(u);
     return true;
   } catch (err) {
-    console.error("[LexiPop] speechSynthesis failed:", err);
+    console.error("[Nexapop] speechSynthesis failed:", err);
     if (OFFLINE_LANGS.has(lang)) {
       void speakOffline(word, lang);
       return true;
@@ -109,7 +109,7 @@ export function playPronunciation(url: string | undefined, word: string, lang = 
   const fallback = () => {
     if (fellBack) return;
     fellBack = true;
-    console.warn("[LexiPop] clip unavailable, using TTS:", src);
+    console.warn("[Nexapop] clip unavailable, using TTS:", src);
     speakWord(word, lang);
   };
   audio.addEventListener("error", fallback);

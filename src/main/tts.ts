@@ -1,4 +1,4 @@
-/* LexiPop - offline text-to-speech (sherpa-onnx + Piper voices) for languages Windows has no voice for */
+/* Nexapop - offline text-to-speech (sherpa-onnx + Piper voices) for languages Windows has no voice for */
 import { app } from "electron";
 import fs from "node:fs";
 import path from "node:path";
@@ -32,7 +32,7 @@ function loadSherpa(): any | null {
   try {
     sherpa = require("sherpa-onnx-node");
   } catch (err) {
-    console.error("[LexiPop] sherpa-onnx-node not available:", err);
+    console.error("[Nexapop] sherpa-onnx-node not available:", err);
     sherpa = null;
   }
   return sherpa;
@@ -71,7 +71,7 @@ function engineFor(lang: string): Promise<any | null> | null {
         ? lib.OfflineTts.createAsync(config)
         : Promise.resolve().then(() => new lib.OfflineTts(config))
     ).catch((err: unknown) => {
-      console.error(`[LexiPop] could not load the ${lang} voice:`, err);
+      console.error(`[Nexapop] could not load the ${lang} voice:`, err);
       engines.delete(lang);
       return null;
     });

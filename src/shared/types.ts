@@ -1,4 +1,4 @@
-/* LexiPop - shared types (strict, no any) */
+/* Nexapop - shared types (strict, no any) */
 
 export interface Phonetic {
   text: string;

@@ -1,4 +1,4 @@
-/* LexiPop - main renderer app (classic compact dictionary layout) */
+/* Nexapop - main renderer app (classic compact dictionary layout) */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SearchBox } from "./components/SearchBox";
 import { Banner } from "./components/Banner";
@@ -7,6 +7,8 @@ import { ConversionPane } from "./components/ConversionPane";
 import { TextTranslationPane } from "./components/TextTranslationPane";
 import { HistoryPanel } from "./components/HistoryPanel";
 import { AboutDialog } from "./components/AboutDialog";
+import { SettingsDialog, loadDefaultLang } from "./components/SettingsDialog";
+import { applyAccent } from "./lib/accents";
 import { useLookup } from "./hooks/useLookup";
 import { parseQuantity, type ConversionResult } from "../shared/convert";
 import { hasArabicScript, isRunningText, resolveLang } from "../shared/textkind";
@@ -27,7 +29,7 @@ interface NavItem {
   lang: string;
 }
 
-const api = () => (window as any).lexipop;
+const api = () => (window as any).nexapop;
 const favKey = (word: string, lang: string) => `${word.trim().toLowerCase()}|${lang}`;
 
 function loadBool(key: string, def: boolean): boolean {
@@ -48,7 +50,7 @@ function saveBool(key: string, v: boolean): void {
 
 export default function App() {
   const [query, setQuery] = useState("");
-  const [lang, setLang] = useState("auto");
+  const [lang, setLang] = useState(() => loadDefaultLang());
   const { result, loading, lookup, clear, entry } = useLookup();
   const [pinned, setPinned] = useState(false);
   // true only for a lookup started by the refresh button
@@ -64,27 +66,29 @@ export default function App() {
   const [nav, setNav] = useState<{ items: NavItem[]; index: number }>({ items: [], index: -1 });
 
   // history / favorites side panel (main window only)
-  const [showSide, setShowSide] = useState(() => !IS_POPUP && loadBool("lexipop.sidebar", true));
+  const [showSide, setShowSide] = useState(() => !IS_POPUP && loadBool("nexapop.sidebar", loadBool("lexipop.sidebar", true)));
   const [sideKey, setSideKey] = useState(0);
   const [favKeys, setFavKeys] = useState<Set<string>>(new Set());
   const [showAbout, setShowAbout] = useState(false);
   const closeAbout = useCallback(() => setShowAbout(false), []);
 
-  // Theme: Light / Dark / Match Windows (the colours themselves follow prefers-color-scheme in index.css)
-  const [theme, setThemeState] = useState<string>("system");
-  useEffect(() => {
-    const t = api()?.theme;
-    t?.get?.().then((m: string) => setThemeState(m)).catch(() => {});
-    return t?.onChange?.((m: string) => setThemeState(m));
-  }, []);
-  const cycleTheme = useCallback(() => {
-    const next = theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
-    setThemeState(next);
-    api()?.theme?.set?.(next).catch(() => {});
-  }, [theme]);
-  const themeLabel = theme === "light" ? "Light" : theme === "dark" ? "Dark" : "Match Windows";
+  const [showSettings, setShowSettings] = useState(false);
+  const closeSettings = useCallback(() => setShowSettings(false), []);
 
-  // "About LexiPop" from the tray menu or Help menu
+  // Colour theme (accent palette): applied in every window, kept in step via the main process
+  useEffect(() => {
+    const a = api()?.accent;
+    a?.get?.().then((id: string) => applyAccent(id)).catch(() => {});
+    return a?.onChange?.((id: string) => applyAccent(id));
+  }, []);
+
+  // "Settings" from the tray menu or Help menu
+  useEffect(() => {
+    if (IS_POPUP) return;
+    return api()?.app?.onSettings?.(() => setShowSettings(true));
+  }, []);
+
+  // "About Nexapop" from the tray menu or Help menu
   useEffect(() => {
     if (IS_POPUP) return;
     return api()?.app?.onAbout?.(() => setShowAbout(true));
@@ -235,7 +239,7 @@ export default function App() {
 
   const toggleSide = useCallback(() => {
     setShowSide((s) => {
-      saveBool("lexipop.sidebar", !s);
+      saveBool("nexapop.sidebar", !s);
       return !s;
     });
   }, []);
@@ -272,7 +276,7 @@ export default function App() {
     (mode === "text" && !!textRes);
 
   const statusSources =
-    mode === "convert" ? (conv?.kind === "currency" ? "ExchangeRate-API" : "LexiPop converter")
+    mode === "convert" ? (conv?.kind === "currency" ? "ExchangeRate-API" : "Nexapop converter")
     : mode === "text" ? (textRes ? "MyMemory" : "")
     : entry ? entry.sources.join(", ") : "";
 
@@ -285,6 +289,8 @@ export default function App() {
           onClose={IS_POPUP ? () => window.close() : undefined}
           pinned={pinned}
           onTogglePin={IS_POPUP ? togglePin : undefined}
+          onSettings={IS_POPUP ? undefined : () => setShowSettings(true)}
+          onAbout={IS_POPUP ? undefined : () => setShowAbout(true)}
         />
       </div>
 
@@ -346,42 +352,6 @@ export default function App() {
         {!IS_POPUP && (
           <button type="button" className="bx-icon-btn text-white hover:bg-white/20" onClick={handleClear} title="Clear">
             &#10005;
-          </button>
-        )}
-        {!IS_POPUP && (
-          <button
-            type="button"
-            className="bx-icon-btn text-white hover:bg-white/20"
-            onClick={cycleTheme}
-            title={`Theme: ${themeLabel} (click to change)`}
-            aria-label={`Theme: ${themeLabel}`}
-          >
-            {theme === "light" ? (
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-              </svg>
-            ) : theme === "dark" ? (
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="12" rx="2" />
-                <path d="M8 20h8M12 16v4" />
-              </svg>
-            )}
-          </button>
-        )}
-        {!IS_POPUP && (
-          <button
-            type="button"
-            className="bx-icon-btn text-white hover:bg-white/20 font-semibold"
-            onClick={() => setShowAbout(true)}
-            title="About LexiPop"
-            aria-label="About LexiPop"
-          >
-            &#9432;
           </button>
         )}
       </header>
@@ -449,10 +419,18 @@ export default function App() {
       </div>
 
       {showAbout && <AboutDialog onClose={closeAbout} />}
+      {showSettings && (
+        <SettingsDialog
+          onClose={closeSettings}
+          langs={LANGS}
+          onHistoryCleared={() => setSideKey((k) => k + 1)}
+          onDefaultLangChange={setLang}
+        />
+      )}
 
       {/* Status bar */}
       <footer className="bx-statusbar">
-        <span>LexiPop</span>
+        <span>Nexapop</span>
         {statusSources && (
           <>
             <span>&middot;</span>

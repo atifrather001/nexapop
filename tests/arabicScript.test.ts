@@ -1,4 +1,4 @@
-/* LexiPop - Arabic-script normalisation */
+/* Nexapop - Arabic-script normalisation */
 import { describe, it, expect } from "vitest";
 import { lookupCandidates, stripArabicMarks } from "../src/providers/arabicScript";
 

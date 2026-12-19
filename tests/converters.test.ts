@@ -1,4 +1,4 @@
-/* LexiPop - unit tests for converters, text classification and chunking */
+/* Nexapop - unit tests for converters, text classification and chunking */
 import { describe, it, expect } from "vitest";
 import { parseQuantity, convertCurrency, convertUnit, convertTime } from "../src/shared/convert";
 import { isRunningText, hasArabicScript } from "../src/shared/textkind";

@@ -1,4 +1,4 @@
-/* LexiPop - frameless always-on-top popup shown near the cursor */
+/* Nexapop - frameless always-on-top popup shown near the cursor */
 import { BrowserWindow, ipcMain, nativeTheme, screen } from "electron";
 
 const POPUP_W = 560;

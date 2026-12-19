@@ -1,10 +1,10 @@
-/* LexiPop - Wiktionary provider: etymology + human-recorded pronunciations */
+/* Nexapop - Wiktionary provider: etymology + human-recorded pronunciations */
 import type { Definition, DictionaryProvider, Phonetic, WordEntry } from "../shared/types";
 import { lookupCandidates } from "./arabicScript.js";
 
 const API = "https://en.wiktionary.org/w/api.php";
 // Wikimedia requires a descriptive User-Agent; anonymous UAs get 403.
-const UA = "LexiPop/1.0 (Windows desktop dictionary; contact: lexipop@example.com)";
+const UA = "Nexapop/1.0 (Windows desktop dictionary; contact: nexapop@example.com)";
 
 /** Target languages pulled from the English page's Translations tables. */
 const TRANSLATION_TARGETS: Record<string, { label: string; lang: string }> = {

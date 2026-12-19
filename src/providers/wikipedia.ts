@@ -1,8 +1,8 @@
-/* LexiPop - Encyclopedia provider: Wikipedia summary + Wikidata country facts (no API key) */
+/* Nexapop - Encyclopedia provider: Wikipedia summary + Wikidata country facts (no API key) */
 import type { CountryFacts, EncyclopediaEntry } from "../shared/types";
 
 // Wikimedia requires a descriptive User-Agent; anonymous UAs get 403.
-const UA = "LexiPop/1.0 (Windows desktop dictionary; contact: lexipop@example.com)";
+const UA = "Nexapop/1.0 (Windows desktop dictionary; contact: nexapop@example.com)";
 const WIKI_LANGS = new Set(["en", "ur", "ar", "fa"]);
 
 async function getJson(url: string, timeoutMs = 10000): Promise<unknown | null> {

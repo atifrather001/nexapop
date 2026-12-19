@@ -1,4 +1,4 @@
-/* LexiPop - SQLite cache, history, favorites (sql.js, pure JS/WASM - no native build) */
+/* Nexapop - SQLite cache, history, favorites (sql.js, pure JS/WASM - no native build) */
 import path from "node:path";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
@@ -12,7 +12,26 @@ const sqljs = require("sql.js");
 const initSqlJs = sqljs.default || sqljs.initSqlJs;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DB_PATH = path.join(app.getPath("userData"), "lexipop.db");
+const DB_PATH = path.join(app.getPath("userData"), "nexapop.db");
+
+/** First run after the LexiPop -> Nexapop rename: bring the old database and window settings across. */
+function migrateFromLexiPop(): void {
+  try {
+    if (fs.existsSync(DB_PATH)) return;
+    const oldDir = path.join(app.getPath("appData"), "LexiPop");
+    const oldDb = path.join(oldDir, "lexipop.db");
+    if (!fs.existsSync(oldDb)) return;
+    fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+    fs.copyFileSync(oldDb, DB_PATH);
+    const oldLs = path.join(oldDir, "Local Storage");
+    const newLs = path.join(app.getPath("userData"), "Local Storage");
+    if (fs.existsSync(oldLs) && !fs.existsSync(newLs)) fs.cpSync(oldLs, newLs, { recursive: true });
+    console.log("[Nexapop] migrated data from", oldDir);
+  } catch (err) {
+    console.warn("[Nexapop] could not migrate LexiPop data:", err);
+  }
+}
+migrateFromLexiPop();
 const WASM_NAME = "sql-wasm.wasm";
 
 function resolveWasm(): string {
@@ -38,7 +57,7 @@ interface CachedRow {
   accessedAt: number;
 }
 
-export class LexiPopDB {
+export class NexapopDB {
   private db: any = null;
   private initialized = false;
 

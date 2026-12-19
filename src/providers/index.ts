@@ -1,4 +1,4 @@
-/* LexiPop - provider index + merge logic */
+/* Nexapop - provider index + merge logic */
 import {
   DictionaryProvider,
   LookupResult,

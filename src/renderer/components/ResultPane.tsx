@@ -1,4 +1,4 @@
-/* LexiPop - Results (glossary-style sections grouped by source) */
+/* Nexapop - Results (glossary-style sections grouped by source) */
 import { PhoneticBar } from "./PhoneticBar";
 import { DefinitionList } from "./DefinitionList";
 import { SynonymAntonymList } from "./SynonymAntonymList";

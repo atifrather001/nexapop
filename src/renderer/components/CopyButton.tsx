@@ -1,4 +1,4 @@
-/* LexiPop - small "copy to clipboard" button */
+/* Nexapop - small "copy to clipboard" button */
 import { useState } from "react";
 
 export function CopyButton({ text, className = "" }: { text: string; className?: string }) {

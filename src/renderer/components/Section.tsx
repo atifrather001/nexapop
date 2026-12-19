@@ -1,4 +1,4 @@
-/* LexiPop - collapsible glossary-style section */
+/* Nexapop - collapsible glossary-style section */
 import { useState, type ReactNode } from "react";
 
 interface SectionProps {

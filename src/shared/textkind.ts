@@ -1,4 +1,4 @@
-/* LexiPop - decide whether a selection is a word/short phrase or running text */
+/* Nexapop - decide whether a selection is a word/short phrase or running text */
 
 const ARABIC_SCRIPT = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
 

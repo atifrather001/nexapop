@@ -1,9 +1,9 @@
-/* LexiPop - grab the word under the cursor / current selection via the clipboard */
+/* Nexapop - grab the word under the cursor / current selection via the clipboard */
 import { clipboard } from "electron";
 import type { InputHelper } from "./inputHelper.js";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const SENTINEL = "\u0000lexipop\u0000";
+const SENTINEL = "\u0000nexapop\u0000";
 
 const MAX_SELECTION = 2000;
 

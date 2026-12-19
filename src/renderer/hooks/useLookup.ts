@@ -1,4 +1,4 @@
-/* LexiPop - renderer hook for dictionary lookup */
+/* Nexapop - renderer hook for dictionary lookup */
 import { useCallback, useState } from "react";
 import type { LookupResult, WordEntry } from "../shared/types";
 
@@ -15,10 +15,10 @@ export function useLookup() {
     setLoading(true);
     setResult({ entry: null, error: null, warnings: [] });
     try {
-      const api = (window as any).lexipop;
+      const api = (window as any).nexapop;
       if (!api || typeof api.lookup !== "function") {
         throw new Error(
-          "LexiPop preload API not available. The preload script may not have loaded. " +
+          "Nexapop preload API not available. The preload script may not have loaded. " +
             "Open DevTools (Ctrl+Shift+I) and check for preload errors."
         );
       }

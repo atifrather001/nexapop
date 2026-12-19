@@ -264,7 +264,7 @@
   .border-amber-300 { border-color: #7a5c14; }
 }
 
-/* Error header, plus dark versions of LexiPop's own classes (in the components layer, so utility classes still win) */
+/* Error header, plus dark versions of Nexapop's own classes (in the components layer, so utility classes still win) */
 @layer components {
   .bx-error-head { background: #fde8e8; color: #991b1b; }
   @media (prefers-color-scheme: dark) {
@@ -281,3 +281,92 @@
     .bx-error-head { background: #3a1f1f; color: #fca5a5; }
   }
 }
+
+/* ===== Colour themes =====
+   Set by applyAccent() in lib/accents.ts: <html data-accent="sky" style="--acc:#2f8fd0">.
+   No data-accent = Classic Green (the original colours above). Every shade is mixed from --acc. */
+:root[data-accent] {
+  --bx-bg: color-mix(in srgb, var(--acc) 7%, #f6f7f6);
+  --bx-bar: color-mix(in srgb, var(--acc) 20%, #ffffff);
+  --bx-bar-text: color-mix(in srgb, var(--acc) 60%, #000000);
+  --bx-border: color-mix(in srgb, var(--acc) 32%, #ffffff);
+  --bx-muted: color-mix(in srgb, var(--acc) 22%, #555b57);
+  --bx-link: color-mix(in srgb, var(--acc) 72%, #000000);
+  --bx-accent: color-mix(in srgb, var(--acc) 85%, #000000);
+}
+:root[data-accent] ::selection { background: color-mix(in srgb, var(--acc) 30%, #ffffff); }
+:root[data-accent] .bx-toolbar {
+  background: linear-gradient(color-mix(in srgb, var(--acc) 88%, #ffffff), color-mix(in srgb, var(--acc) 78%, #000000));
+  border-color: color-mix(in srgb, var(--acc) 60%, #000000);
+}
+:root[data-accent] .bx-input:focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 35%, #ffffff); }
+:root[data-accent] .bx-section-head { background: linear-gradient(color-mix(in srgb, var(--acc) 12%, #ffffff), var(--bx-bar)); }
+:root[data-accent] .bx-statusbar { background: color-mix(in srgb, var(--acc) 12%, #ffffff); }
+:root[data-accent] .text-green-800,
+:root[data-accent] .hover\:text-green-800:hover { color: var(--bx-link); }
+:root[data-accent] .hover\:bg-green-50:hover,
+:root[data-accent] .bg-green-50 { background-color: color-mix(in srgb, var(--acc) 10%, #ffffff); }
+
+/* Header */
+:root[data-accent] .lx-banner {
+  background: radial-gradient(120% 160% at 0% 0%,
+    color-mix(in srgb, var(--acc) 45%, #03100a) 0%,
+    color-mix(in srgb, var(--acc) 18%, #04080a) 45%,
+    #030506 100%);
+}
+:root[data-accent] .lx-aurora-1 { background: var(--acc); }
+:root[data-accent] .lx-aurora-2 { background: color-mix(in srgb, var(--acc) 65%, #ffffff); }
+:root[data-accent] .lx-aurora-3 { background: color-mix(in srgb, var(--acc) 40%, #ffffff); }
+:root[data-accent] .lx-wordmark {
+  background-image: linear-gradient(90deg, #ffffff 0%,
+    color-mix(in srgb, var(--acc) 35%, #ffffff) 30%,
+    color-mix(in srgb, var(--acc) 60%, #ffffff) 50%, #ffffff 70%,
+    color-mix(in srgb, var(--acc) 25%, #ffffff) 100%);
+  text-shadow: none;
+}
+:root[data-accent] .lx-brand {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--acc) 55%, #ffffff), #ffffff, color-mix(in srgb, var(--acc) 35%, #ffffff));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-accent] {
+    --bx-bg: color-mix(in srgb, var(--acc) 8%, #101312);
+    --bx-panel: color-mix(in srgb, var(--acc) 7%, #191d1b);
+    --bx-bar: color-mix(in srgb, var(--acc) 24%, #1a1d1c);
+    --bx-bar-text: color-mix(in srgb, var(--acc) 45%, #ffffff);
+    --bx-border: color-mix(in srgb, var(--acc) 30%, #262a28);
+    --bx-muted: color-mix(in srgb, var(--acc) 18%, #9aa29d);
+    --bx-link: color-mix(in srgb, var(--acc) 60%, #ffffff);
+    --bx-accent: var(--acc);
+  }
+  :root[data-accent] ::selection { background: color-mix(in srgb, var(--acc) 55%, #000000); }
+  :root[data-accent] .bx-toolbar {
+    background: linear-gradient(color-mix(in srgb, var(--acc) 55%, #000000), color-mix(in srgb, var(--acc) 38%, #000000));
+    border-color: color-mix(in srgb, var(--acc) 25%, #000000);
+  }
+  :root[data-accent] .bx-input:focus { box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 55%, #000000); }
+  :root[data-accent] .bx-section-head { background: linear-gradient(color-mix(in srgb, var(--acc) 30%, #1a1d1c), var(--bx-bar)); }
+  :root[data-accent] .bx-statusbar { background: color-mix(in srgb, var(--acc) 8%, #141716); }
+  :root[data-accent] .bx-tag,
+  :root[data-accent] .bg-slate-50,
+  :root[data-accent] .hover\:bg-slate-50:hover { background-color: color-mix(in srgb, var(--acc) 10%, #1c201e); }
+  :root[data-accent] .bx-btn:hover { background: color-mix(in srgb, var(--acc) 14%, #1c201e); }
+  :root[data-accent] .hover\:bg-green-50:hover,
+  :root[data-accent] .bg-green-50 { background-color: color-mix(in srgb, var(--acc) 18%, #141716); }
+}
+
+/* Settings and About buttons in the header's top-right corner */
+.lx-actions { display: flex; align-items: center; gap: 6px; margin-left: 12px; align-self: flex-start; margin-top: 10px; }
+.lx-hint + .lx-actions { margin-left: 14px; }
+.lx-action {
+  width: 30px; height: 30px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,0.85);
+  background: rgba(255,255,255,0.08);
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.18) inset;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+.lx-action:hover { background: rgba(255,255,255,0.18); color: #fff; }
+.lx-action:active { transform: scale(0.95); }
+.lx-action--gear svg { transition: transform 0.4s ease; }
+.lx-action--gear:hover svg { transform: rotate(60deg); }

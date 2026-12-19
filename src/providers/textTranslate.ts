@@ -1,4 +1,4 @@
-/* LexiPop - full sentence / paragraph translation via MyMemory (chunked to its 500-byte limit) */
+/* Nexapop - full sentence / paragraph translation via MyMemory (chunked to its 500-byte limit) */
 import { myMemoryTranslatePair } from "./mymemory.js";
 import type { TextTranslationResult } from "../shared/types";
 

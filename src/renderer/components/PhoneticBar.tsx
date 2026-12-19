@@ -1,4 +1,4 @@
-/* LexiPop - Phonetic + audio chips */
+/* Nexapop - Phonetic + audio chips */
 import type { Phonetic } from "../shared/types";
 import { playPronunciation, speakWord } from "../lib/speech";
 

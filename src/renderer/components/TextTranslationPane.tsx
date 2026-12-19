@@ -1,4 +1,4 @@
-/* LexiPop - sentence / paragraph translation */
+/* Nexapop - sentence / paragraph translation */
 import { Section } from "./Section";
 import { CopyButton } from "./CopyButton";
 import { speakWord } from "../lib/speech";
@@ -20,7 +20,7 @@ function SpeakButton({ text, lang }: { text: string; lang: string }) {
       title={`Speak (${meta(lang).name})`}
       onClick={() => {
         if (!speakWord(text, lang)) {
-          window.alert(`No ${meta(lang).name} voice is installed on this PC, so LexiPop can't read it aloud.`);
+          window.alert(`No ${meta(lang).name} voice is installed on this PC, so Nexapop can't read it aloud.`);
         }
       }}
     >

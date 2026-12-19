@@ -1,4 +1,4 @@
-/* LexiPop - preload script. Exposes a narrow IPC API to the renderer. */
+/* Nexapop - preload script. Exposes a narrow IPC API to the renderer. */
 // Inline import type keeps this file a plain script (no ESM import/export),
 // which is required for Electron's sandboxed preload.
 type WordEntry = import("../shared/types").WordEntry;
@@ -66,13 +66,19 @@ const api = {
     /** Version, Electron/Chromium/Node and OS details for the About dialog. */
     getInfo: (): Promise<{ version: string; electron: string; chrome: string; node: string; os: string }> =>
       ipcRenderer.invoke("app:getInfo"),
-    /** Fired when "About LexiPop" is chosen from the tray or the Help menu. */
+    /** Fired when "About Nexapop" is chosen from the tray or the Help menu. */
     onAbout: (cb: () => void): (() => void) => {
       const handler = () => cb();
       ipcRenderer.on("app:about", handler);
       return () => ipcRenderer.removeListener("app:about", handler);
     },
-    /** Opens Wikipedia / Wikidata / OpenStreetMap / LexiPop GitHub links in the default browser. */
+    /** Fired when "Settings" is chosen from the tray or the Help menu. */
+    onSettings: (cb: () => void): (() => void) => {
+      const handler = () => cb();
+      ipcRenderer.on("app:settings", handler);
+      return () => ipcRenderer.removeListener("app:settings", handler);
+    },
+    /** Opens Wikipedia / Wikidata / OpenStreetMap / Nexapop GitHub links in the default browser. */
     openExternal: (url: string): Promise<boolean> => ipcRenderer.invoke("app:openExternal", url),
   },
   theme: {
@@ -85,6 +91,23 @@ const api = {
       ipcRenderer.on("theme:changed", handler);
       return () => ipcRenderer.removeListener("theme:changed", handler);
     },
+  },
+  accent: {
+    /** Colour theme id ("classic", "olive", "sky", ...). */
+    get: (): Promise<string> => ipcRenderer.invoke("accent:get"),
+    set: (id: string): Promise<string> => ipcRenderer.invoke("accent:set", id),
+    /** Fired when the colour theme changes (keeps the popup and main window in step). */
+    onChange: (cb: (id: string) => void): (() => void) => {
+      const handler = (_e: unknown, id: string) => cb(id);
+      ipcRenderer.on("accent:changed", handler);
+      return () => ipcRenderer.removeListener("accent:changed", handler);
+    },
+  },
+  settings: {
+    getStartWithWindows: (): Promise<{ openAtLogin: boolean; available: boolean }> =>
+      ipcRenderer.invoke("settings:getStartWithWindows"),
+    setStartWithWindows: (on: boolean): Promise<{ openAtLogin: boolean; available: boolean }> =>
+      ipcRenderer.invoke("settings:setStartWithWindows", on),
   },
   tts: {
     /** Languages that have a bundled offline voice. */
@@ -113,9 +136,9 @@ const api = {
 } as const;
 
 try {
-  contextBridge.exposeInMainWorld("lexipop", api);
+  contextBridge.exposeInMainWorld("nexapop", api);
 } catch {
   // contextBridge unavailable (e.g. contextIsolation disabled) — fall back
   // to exposing the same API on the global object.
-  (globalThis as any).lexipop = api;
+  (globalThis as any).nexapop = api;
 }

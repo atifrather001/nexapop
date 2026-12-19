@@ -1,4 +1,4 @@
-/* LexiPop - number / unit / currency / time-zone detection and conversion (pure, shared) */
+/* Nexapop - number / unit / currency / time-zone detection and conversion (pure, shared) */
 
 export type QuantityKind =
   | "currency"

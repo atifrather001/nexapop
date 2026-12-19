@@ -1,4 +1,4 @@
-/* LexiPop - Free Dictionary API provider */
+/* Nexapop - Free Dictionary API provider */
 import { DictionaryProvider, Phonetic, Definition } from "../shared/types";
 import type { WordEntry } from "../shared/types";
 

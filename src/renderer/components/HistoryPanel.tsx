@@ -1,4 +1,4 @@
-/* LexiPop - side panel: recent lookups and favorites */
+/* Nexapop - side panel: recent lookups and favorites */
 import { useEffect, useState } from "react";
 import type { FavoriteItem, HistoryItem } from "../shared/types";
 
@@ -26,7 +26,7 @@ export function HistoryPanel({ refreshKey, onPick, onFavoritesChanged }: History
   const [filter, setFilter] = useState("");
 
   useEffect(() => {
-    const api = (window as any).lexipop;
+    const api = (window as any).nexapop;
     api?.history?.get?.(200).then((r: HistoryItem[]) => setRecent(r ?? [])).catch(() => setRecent([]));
     api?.favorites?.get?.().then((f: FavoriteItem[]) => setFavs(f ?? [])).catch(() => setFavs([]));
   }, [refreshKey]);
@@ -78,7 +78,7 @@ export function HistoryPanel({ refreshKey, onPick, onFavoritesChanged }: History
                 className="text-slate-300 hover:text-red-700 opacity-0 group-hover:opacity-100"
                 title="Remove from favorites"
                 onClick={async () => {
-                  await (window as any).lexipop?.favorites?.remove?.(r.word, r.lang);
+                  await (window as any).nexapop?.favorites?.remove?.(r.word, r.lang);
                   onFavoritesChanged();
                 }}
               >
@@ -96,7 +96,7 @@ export function HistoryPanel({ refreshKey, onPick, onFavoritesChanged }: History
           className="m-2 text-[11.5px] text-slate-500 hover:text-red-700"
           onClick={async () => {
             if (!window.confirm("Clear all lookup history?")) return;
-            await (window as any).lexipop?.history?.clear?.();
+            await (window as any).nexapop?.history?.clear?.();
             setRecent([]);
           }}
         >

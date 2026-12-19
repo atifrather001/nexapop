@@ -1,12 +1,12 @@
-/* LexiPop - About dialog (laid out like NexaReel's About window, in LexiPop's green theme) */
+/* Nexapop - About dialog (laid out like NexaReel's About window, in Nexapop's green theme) */
 import { useEffect, useState, type ReactNode } from "react";
 
 const PUBLISHER = "NexaSecure Cloud and AI";
-const REPO = "https://github.com/atifrather001/lexipop";
+const REPO = "https://github.com/atifrather001/nexapop";
 
 type AppInfo = { version: string; electron: string; chrome: string; node: string; os: string };
 
-/** Third-party software and data LexiPop uses, shown under "Licenses". */
+/** Third-party software and data Nexapop uses, shown under "Licenses". */
 const LICENSES: { name: string; license: string }[] = [
   { name: "Electron", license: "MIT" },
   { name: "React", license: "MIT" },
@@ -59,7 +59,7 @@ const Icon = {
 };
 
 function open(url: string) {
-  void (window as any).lexipop?.app?.openExternal?.(url);
+  void (window as any).nexapop?.app?.openExternal?.(url);
 }
 
 function ActionButton({ icon, label, onClick, active }: { icon: ReactNode; label: string; onClick: () => void; active?: boolean }) {
@@ -86,7 +86,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const appApi = (window as any).lexipop?.app;
+    const appApi = (window as any).nexapop?.app;
     if (appApi?.getInfo) {
       appApi.getInfo().then((i: AppInfo) => setInfo(i)).catch(() => {});
     } else {
@@ -101,7 +101,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
 
   const infoLines = info
     ? [
-        `LexiPop ${info.version}`,
+        `Nexapop ${info.version}`,
         info.electron && `Electron ${info.electron} · Chromium ${info.chrome} · Node ${info.node}`,
         info.os,
       ].filter(Boolean) as string[]
@@ -135,9 +135,9 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
           className="flex items-center gap-2 border-b px-3 py-2"
           style={{ borderColor: "var(--bx-border)", background: "var(--bx-bar)" }}
         >
-          <img src="./lexipop-icon.svg" alt="" className="h-5 w-5 rounded" />
+          <img src="./nexapop-icon.svg" alt="" className="h-5 w-5 rounded" />
           <span className="flex-1 text-[13px] font-semibold" style={{ color: "var(--bx-bar-text)" }}>
-            LexiPop
+            Nexapop
           </span>
           <button
             type="button"
@@ -152,12 +152,12 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
 
         <div className="overflow-y-auto px-6 pb-5 pt-6 text-center">
           {/* App icon */}
-          <div className="mx-auto mb-4 h-24 w-24 rounded-[22px] p-[3px]" style={{ background: "linear-gradient(135deg, #3fb76a, #1d6b3a)", boxShadow: "0 6px 24px rgba(47,143,78,0.45)" }}>
-            <img src="./lexipop-icon.svg" alt="" className="h-full w-full rounded-[19px] bg-white" />
+          <div className="mx-auto mb-4 h-24 w-24 rounded-[22px] p-[3px]" style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--bx-accent) 75%, #ffffff), color-mix(in srgb, var(--bx-accent) 80%, #000000))", boxShadow: "0 6px 24px color-mix(in srgb, var(--bx-accent) 45%, transparent)" }}>
+            <img src="./nexapop-icon.svg" alt="" className="h-full w-full rounded-[19px] bg-white" />
           </div>
 
           <div id="about-title" className="text-[26px] font-bold" style={{ color: "var(--bx-text)" }}>
-            LexiPop
+            Nexapop
           </div>
           <div className="mt-0.5 text-[14px]" style={{ color: "var(--bx-muted)" }}>
             Version {info?.version || "…"}
@@ -186,7 +186,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
               style={{ borderColor: "var(--bx-border)", background: "var(--bx-panel)" }}
             >
               <div className="mb-2 font-semibold" style={{ color: "var(--bx-bar-text)" }}>
-                Open-source software and data in LexiPop
+                Open-source software and data in Nexapop
               </div>
               <ul className="space-y-1">
                 {LICENSES.map((l) => (

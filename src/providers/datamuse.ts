@@ -1,4 +1,4 @@
-/* LexiPop - Datamuse provider (synonyms, antonyms, related words) */
+/* Nexapop - Datamuse provider (synonyms, antonyms, related words) */
 import { DictionaryProvider } from "../shared/types";
 import type { WordEntry } from "../shared/types";
 

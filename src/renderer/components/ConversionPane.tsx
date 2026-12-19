@@ -1,4 +1,4 @@
-/* LexiPop - converter results (currency, units, temperature, time zones) */
+/* Nexapop - converter results (currency, units, temperature, time zones) */
 import { Section } from "./Section";
 import { CopyButton } from "./CopyButton";
 import type { ConversionResult, QuantityKind } from "../../shared/convert";

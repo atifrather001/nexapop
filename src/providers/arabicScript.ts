@@ -1,4 +1,4 @@
-/* LexiPop - Arabic-script helpers: strip vowel marks and guess dictionary forms (Arabic/Urdu/Persian) */
+/* Nexapop - Arabic-script helpers: strip vowel marks and guess dictionary forms (Arabic/Urdu/Persian) */
 
 /** Harakat, tanween, shadda, sukun, superscript alef, Quranic marks and tatweel. */
 const MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;

@@ -1,4 +1,4 @@
-/* LexiPop - Definitions list (numbered, classic dictionary style) */
+/* Nexapop - Definitions list (numbered, classic dictionary style) */
 import type { Definition } from "../shared/types";
 
 interface DefinitionListProps {

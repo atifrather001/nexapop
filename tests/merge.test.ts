@@ -1,4 +1,4 @@
-/* LexiPop - unit tests for merge logic (Phase 1) */
+/* Nexapop - unit tests for merge logic (Phase 1) */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { lookupWord } from "../src/providers";
 import type { DictionaryProvider } from "../src/shared/types";

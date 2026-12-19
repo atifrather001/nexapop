@@ -1,4 +1,4 @@
-/* LexiPop - Synonyms & Antonyms */
+/* Nexapop - Synonyms & Antonyms */
 interface SynonymAntonymProps {
   synonyms: string[];
   antonyms: string[];

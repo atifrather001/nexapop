@@ -1,4 +1,4 @@
-/* LexiPop - unit tests for the encyclopedia provider helpers */
+/* Nexapop - unit tests for the encyclopedia provider helpers */
 import { describe, it, expect } from "vitest";
 import { trimExtract, parseCountryBindings } from "../src/providers/wikipedia";
 

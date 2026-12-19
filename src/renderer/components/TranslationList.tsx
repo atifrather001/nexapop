@@ -1,4 +1,4 @@
-/* LexiPop - Translations (RTL-aware), shown inline in the main view */
+/* Nexapop - Translations (RTL-aware), shown inline in the main view */
 import { speakWord } from "../lib/speech";
 
 interface TranslationListProps {
@@ -40,7 +40,7 @@ export function TranslationList({ translations }: TranslationListProps) {
                       type="button"
                       onClick={() => {
                         if (!speakWord(term, code)) {
-                          window.alert(`No ${meta.name} voice is installed on this PC, so LexiPop can't pronounce it offline.`);
+                          window.alert(`No ${meta.name} voice is installed on this PC, so Nexapop can't pronounce it offline.`);
                         }
                       }}
                       className="text-slate-400 hover:text-green-800 shrink-0"

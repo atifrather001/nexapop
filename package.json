@@ -1,8 +1,8 @@
 {
-  "name": "lexipop",
-  "productName": "LexiPop",
-  "version": "1.0.12",
-  "description": "LexiPop by NexaSecure AI",
+  "name": "nexapop",
+  "productName": "Nexapop",
+  "version": "1.1.0",
+  "description": "Nexapop by NexaSecure AI",
   "author": "NexaSecure AI",
   "license": "MIT",
   "type": "module",
@@ -41,7 +41,7 @@
   },
   "build": {
     "appId": "com.lexipop.app",
-    "productName": "LexiPop",
+    "productName": "Nexapop",
     "copyright": "Copyright © 2026 NexaSecure AI",
     "directories": {
       "output": "release"
@@ -69,9 +69,9 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "LexiPop",
+      "shortcutName": "Nexapop",
       "runAfterFinish": true,
-      "artifactName": "LexiPop-Setup-${version}.exe"
+      "artifactName": "Nexapop-Setup-${version}.exe"
     },
     "icon": "build/icon.ico",
     "extraResources": [

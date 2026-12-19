@@ -1,13 +1,13 @@
-/* LexiPop - Electron main process */
-import { app, BrowserWindow, ipcMain, Menu, nativeTheme, shell } from "electron";
+/* Nexapop - Electron main process */
+import { app, BrowserWindow, ipcMain, Menu, nativeTheme, powerMonitor, shell } from "electron";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
-import { LexiPopDB } from "./db.js";
+import { NexapopDB } from "./db.js";
 import { InputHelper } from "./inputHelper.js";
 import { captureWord } from "./capture.js";
 import { PopupWindow } from "./popup.js";
-import { createTray } from "./tray.js";
+import { createTray, refreshTrayMenu } from "./tray.js";
 import { registerHotkeys } from "./hotkeys.js";
 import { lookupWord } from "../providers/index.js";
 import { offlineVoices, synthesize, warmUp } from "./tts.js";
@@ -30,7 +30,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 let mainWindow: BrowserWindow | null = null;
 let quitting = false; // set when a real quit is underway (tray Quit, dev takeover)
-const db = new LexiPopDB();
+const db = new NexapopDB();
 const input = new InputHelper();
 let popup: PopupWindow | null = null;
 
@@ -50,7 +50,7 @@ async function acquireInstanceLock(): Promise<boolean> {
 app.on("second-instance", (_e, _argv, _cwd, data) => {
   const d = data as { takeover?: boolean } | undefined;
   if (d?.takeover) {
-    console.log("[LexiPop] newer dev instance starting; quitting this one");
+    console.log("[Nexapop] newer dev instance starting; quitting this one");
     quitting = true;
     app.quit();
   } else {
@@ -77,6 +77,15 @@ function showAbout(): void {
   else wc.send("app:about");
 }
 
+/** Open the main window and show the Settings dialog. */
+function showSettings(): void {
+  showMain();
+  const wc = mainWindow?.webContents;
+  if (!wc) return;
+  if (wc.isLoading()) wc.once("did-finish-load", () => wc.send("app:settings"));
+  else wc.send("app:settings");
+}
+
 function buildAppMenu(): void {
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
@@ -92,17 +101,17 @@ function buildAppMenu(): void {
         ],
       },
       { role: "windowMenu" },
-      { label: "Help", submenu: [{ label: "About LexiPop", click: showAbout }] },
+      { label: "Help", submenu: [{ label: "Settings…", click: showSettings }, { type: "separator" }, { label: "About Nexapop", click: showAbout }] },
     ])
   );
 }
 
 const dbReady = db.init().catch((err) => {
-  console.error("[LexiPop] DB init failed (continuing without cache):", err);
+  console.error("[Nexapop] DB init failed (continuing without cache):", err);
 });
 
-process.on("uncaughtException", (err) => console.error("[LexiPop] uncaughtException:", err));
-process.on("unhandledRejection", (err) => console.error("[LexiPop] unhandledRejection:", err));
+process.on("uncaughtException", (err) => console.error("[Nexapop] uncaughtException:", err));
+process.on("unhandledRejection", (err) => console.error("[Nexapop] unhandledRejection:", err));
 
 // NOTE: do not add --disable-features=VizDisplayCompositor or --no-sandbox
 // here. Electron must be run from a local (non-OneDrive) folder; see README.
@@ -141,13 +150,45 @@ nativeTheme.on("updated", () => {
 ipcMain.handle("theme:get", async (): Promise<ThemeMode> => currentTheme());
 ipcMain.handle("theme:set", async (_e, mode: string): Promise<ThemeMode> => setTheme(mode));
 
+/* ---- Colour theme (accent palette), saved in the DB and shared by every window ---- */
+const ACCENT_RE = /^[a-z]{2,20}$/;
+ipcMain.handle("accent:get", async (): Promise<string> => {
+  try {
+    const v = db.getMeta("accent");
+    return v && ACCENT_RE.test(v) ? v : "classic";
+  } catch {
+    return "classic";
+  }
+});
+ipcMain.handle("accent:set", async (_e, id: string): Promise<string> => {
+  const v = typeof id === "string" && ACCENT_RE.test(id) ? id : "classic";
+  try {
+    db.setMeta("accent", v);
+  } catch {
+    // not saved; still applied for this session
+  }
+  for (const w of BrowserWindow.getAllWindows()) w.webContents.send("accent:changed", v);
+  return v;
+});
+
+/* ---- Start with Windows ---- */
+function loginState(): { openAtLogin: boolean; available: boolean } {
+  return { openAtLogin: app.getLoginItemSettings().openAtLogin, available: app.isPackaged };
+}
+ipcMain.handle("settings:getStartWithWindows", async () => loginState());
+ipcMain.handle("settings:setStartWithWindows", async (_e, on: boolean) => {
+  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: !!on });
+  refreshTrayMenu();
+  return loginState();
+});
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 820,
     height: 640,
     minWidth: 520,
     minHeight: 400,
-    title: "LexiPop",
+    title: "Nexapop",
     titleBarStyle: "default",
     autoHideMenuBar: true,
     backgroundColor: windowBg(),
@@ -160,7 +201,7 @@ function createWindow(): void {
   });
 
   mainWindow.webContents.on("preload-error", (_e, preloadFile, error) => {
-    console.error("[LexiPop] preload error in", preloadFile, error);
+    console.error("[Nexapop] preload error in", preloadFile, error);
   });
 
   mainWindow.loadURL(rendererUrl());
@@ -171,12 +212,12 @@ function createWindow(): void {
   // Safety net: show the window even if ready-to-show never fires
   setTimeout(() => {
     if (mainWindow && !mainWindow.isVisible()) {
-      console.warn("[LexiPop] ready-to-show did not fire; showing window anyway");
+      console.warn("[Nexapop] ready-to-show did not fire; showing window anyway");
       mainWindow.show();
     }
   }, 3000);
   mainWindow.webContents.on("did-fail-load", (_e, code, desc, url) => {
-    console.error("[LexiPop] did-fail-load", code, desc, url);
+    console.error("[Nexapop] did-fail-load", code, desc, url);
   });
 
   // Close button releases the window (the tray recreates it on demand);
@@ -191,13 +232,13 @@ async function triggerPopup(source: "hotkey" | "mouse"): Promise<void> {
   if (busy) return;
   busy = true;
   try {
-    console.log("[LexiPop] trigger:", source);
+    console.log("[Nexapop] trigger:", source);
     const word = await captureWord(input);
     if (!word) return;
     if (!popup) popup = new PopupWindow(path.join(__dirname, "preload.js"), rendererUrl());
     await popup.showWord(word);
   } catch (err) {
-    console.error("[LexiPop] popup trigger failed:", err);
+    console.error("[Nexapop] popup trigger failed:", err);
   } finally {
     busy = false;
   }
@@ -205,7 +246,7 @@ async function triggerPopup(source: "hotkey" | "mouse"): Promise<void> {
 
 app.whenReady().then(async () => {
   if (!(await acquireInstanceLock())) {
-    console.log("[LexiPop] another instance is running; exiting");
+    console.log("[Nexapop] another instance is running; exiting");
     app.quit();
     return;
   }
@@ -222,14 +263,19 @@ app.whenReady().then(async () => {
   createTray(__dirname, {
     openMain: showMain,
     showAbout,
+    showSettings,
     quit: () => { quitting = true; app.quit(); },
   });
   registerHotkeys(() => void triggerPopup("hotkey"));
   input.onTrigger = () => void triggerPopup("mouse");
   input
     .start()
-    .then(() => console.log("[LexiPop] Ctrl+Right-click hook active"))
-    .catch((err) => console.error("[LexiPop] input helper failed to start:", err));
+    .then(() => console.log("[Nexapop] Ctrl+Right-click hook active"))
+    .catch((err) => console.error("[Nexapop] input helper failed to start:", err));
+  // Windows can drop the global mouse hook across sleep / lock: re-install it when the user is back
+  for (const ev of ["resume", "unlock-screen"] as const) {
+    powerMonitor.on(ev as any, () => input.rehook());
+  }
 
   // Load the Urdu voice in the background so the first Urdu pronunciation plays quickly
   setTimeout(() => warmUp("ur"), 3000);
@@ -243,7 +289,7 @@ app.whenReady().then(async () => {
 app.on("window-all-closed", () => { /* stay alive in tray */ });
 
 app.on("before-quit", () => {
-  if (!quitting) console.log("[LexiPop] quitting");
+  if (!quitting) console.log("[Nexapop] quitting");
   quitting = true;
   input.stop();
   popup?.destroy();
@@ -419,8 +465,8 @@ ipcMain.handle("app:openExternal", async (_event, url: string): Promise<boolean>
     const ok =
       u.protocol === "https:" &&
       (EXTERNAL_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`)) ||
-        // LexiPop's own GitHub page (About -> GitHub / Report issue / Source)
-        (u.hostname === "github.com" && /^\/atifrather001\/lexipop(\/|$)/i.test(u.pathname)));
+        // Nexapop's own GitHub page (About -> GitHub / Report issue / Source)
+        (u.hostname === "github.com" && /^\/atifrather001\/(nexapop|lexipop)(\/|$)/i.test(u.pathname)));
     if (!ok) return false;
     await shell.openExternal(u.toString());
     return true;
@@ -473,7 +519,7 @@ ipcMain.handle("tts:speak", async (_event, text: string, lang: string): Promise<
   try {
     return await synthesize(String(text ?? ""), String(lang ?? ""));
   } catch (err) {
-    console.error("[LexiPop] offline TTS failed:", err);
+    console.error("[Nexapop] offline TTS failed:", err);
     return null;
   }
 });

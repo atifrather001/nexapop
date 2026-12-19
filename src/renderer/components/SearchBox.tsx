@@ -1,4 +1,4 @@
-/* LexiPop - SearchBox (toolbar input) */
+/* Nexapop - SearchBox (toolbar input) */
 import { useEffect, useRef } from "react";
 
 interface SearchBoxProps {

@@ -1,4 +1,4 @@
-# LexiPop
+# Nexapop
 
 A Windows 11 desktop replica of the Babylon dictionary/translation app. Built with **Electron + React + TypeScript + Vite + Tailwind**, with **SQLite** (better-sqlite3) for cache/history/favorites.
 
@@ -32,7 +32,7 @@ A Windows 11 desktop replica of the Babylon dictionary/translation app. Built wi
 
 ## Install & run (development)
 
-Open PowerShell or CMD in this folder (`lexipop/`):
+Open PowerShell or CMD in this folder (`nexapop/`):
 
 ```powershell
 # Clean start (recommended after any config change)
@@ -58,10 +58,10 @@ npm run dist
 ```
 
 Output goes to `release/`:
-- `LexiPop Setup x64.exe` (NSIS installer — choose install dir, Start menu + desktop shortcuts)
-- `LexiPop x64.msi`
+- `Nexapop Setup x64.exe` (NSIS installer — choose install dir, Start menu + desktop shortcuts)
+- `Nexapop x64.msi`
 
-Run the installer to install LexiPop on Windows 11.
+Run the installer to install Nexapop on Windows 11.
 
 ## Troubleshooting
 
@@ -118,7 +118,7 @@ To add a provider: create a new file in `src/providers/`, implement `DictionaryP
 
 - Not affiliated with Babylon Ltd. No Babylon code or assets are used.
 - API keys (for future providers) are stored via Electron `safeStorage` and never reach the renderer.
-- Offline cache lives in `%APPDATA%/LexiPop/lexipop.db`.
+- Offline cache lives in `%APPDATA%/Nexapop/nexapop.db`.
 
 ## Roadmap (upcoming phases)
 

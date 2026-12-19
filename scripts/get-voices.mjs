@@ -1,4 +1,4 @@
-/* LexiPop - download the bundled offline voices into ./voices (run: npm run voices) */
+/* Nexapop - download the bundled offline voices into ./voices (run: npm run voices) */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -12,7 +12,7 @@ const VOICES = [
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
 const out = path.join(root, "voices");
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "lexipop-voices-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nexapop-voices-"));
 
 for (const v of VOICES) {
   const dest = path.join(out, v.lang);

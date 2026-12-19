@@ -1,4 +1,4 @@
-/* LexiPop - Encyclopedia section (Wikipedia summary, Wikidata country facts, OpenStreetMap) */
+/* Nexapop - Encyclopedia section (Wikipedia summary, Wikidata country facts, OpenStreetMap) */
 import { useEffect, useState, type ReactNode } from "react";
 import { Section } from "./Section";
 import type { EncyclopediaEntry, EncyclopediaResult } from "../shared/types";
@@ -15,7 +15,7 @@ interface EncyclopediaSectionProps {
 }
 
 function openExternal(url: string): void {
-  (window as any).lexipop?.app?.openExternal?.(url);
+  (window as any).nexapop?.app?.openExternal?.(url);
 }
 
 function ExtLink({ href, children }: { href: string; children: ReactNode }) {
@@ -64,7 +64,7 @@ export function EncyclopediaSection({ term, lang, force = false, open }: Encyclo
   useEffect(() => {
     let cancelled = false;
     setEntry(null);
-    const api = (window as any).lexipop;
+    const api = (window as any).nexapop;
     if (!api?.encyclopedia?.lookup || !term.trim()) return;
     api.encyclopedia
       .lookup(term, lang, force)

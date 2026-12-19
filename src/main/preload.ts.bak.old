@@ -1,4 +1,4 @@
-/* LexiPop - preload script. Exposes a narrow IPC API to the renderer. */
+/* Nexapop - preload script. Exposes a narrow IPC API to the renderer. */
 import { createRequire } from "node:module";
 import type { WordEntry } from "../shared/types";
 
@@ -52,17 +52,17 @@ const api = {
 
 declare global {
   interface Window {
-    lexipop: typeof api;
+    nexapop: typeof api;
   }
 }
 
 try {
-  contextBridge.exposeInMainWorld("lexipop", api);
+  contextBridge.exposeInMainWorld("nexapop", api);
 } catch (err) {
   // contextBridge unavailable (e.g. contextIsolation disabled) — fall back
   // to exposing ipcRenderer directly on window so the renderer can call it.
   try {
-    (window as any).lexipop = {
+    (window as any).nexapop = {
       lookup: async (word: string, lang: string) => {
         return ipcRenderer.invoke("dictionary:lookup", word, lang);
       },
@@ -88,7 +88,7 @@ try {
     // last resort: silently fail; renderer will show its diagnostic error
     const win = globalThis as any;
     if (win.window) {
-      win.window.lexipop = {
+      win.window.nexapop = {
         lookup: async (word: string, lang: string) => {
           return ipcRenderer.invoke("dictionary:lookup", word, lang);
         },

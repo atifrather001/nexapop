@@ -1,4 +1,4 @@
-/* LexiPop - MyMemory translation fallback (free, no key; ~5k chars/day anonymous) */
+/* Nexapop - MyMemory translation fallback (free, no key; ~5k chars/day anonymous) */
 
 const API = "https://api.mymemory.translated.net/get";
 

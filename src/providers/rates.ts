@@ -1,4 +1,4 @@
-/* LexiPop - exchange rates (open.er-api.com: free, no key, updated daily, base USD) */
+/* Nexapop - exchange rates (open.er-api.com: free, no key, updated daily, base USD) */
 
 const API = "https://open.er-api.com/v6/latest/USD";
 const TTL = 12 * 60 * 60 * 1000;

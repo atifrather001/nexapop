@@ -1,4 +1,4 @@
-/* LexiPop - Wiktionary definition parsing */
+/* Nexapop - Wiktionary definition parsing */
 import { describe, it, expect } from "vitest";
 import { definitionsFrom, topLevelItems } from "../src/providers/wiktionary";
 
