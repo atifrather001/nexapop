@@ -5,6 +5,7 @@
   "description": "Nexapop by NexaSecure AI",
   "author": "NexaSecure AI",
   "license": "MIT",
+  "homepage": "https://atifrather001.github.io/nexapop/",
   "type": "module",
   "main": "dist/electron/main/index.js",
   "scripts": {
