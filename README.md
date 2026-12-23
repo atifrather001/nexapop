@@ -1,6 +1,13 @@
 # Nexapop
 
-A Windows 11 desktop replica of the Babylon dictionary/translation app. Built with **Electron + React + TypeScript + Vite + Tailwind**, with **SQLite** (better-sqlite3) for cache/history/favorites.
+A free, open source pop-up dictionary and translator for Windows, by **NexaSecure Cloud and AI**.
+Ctrl+Right-click a word in any app to see its meaning, synonyms and Urdu or Arabic translation.
+
+**[Download Nexapop](https://atifrather001.github.io/nexapop/)**
+
+![Nexapop](docs/screens/app.png)
+
+Built with **Electron + React + TypeScript + Vite + Tailwind**, with **SQLite** for cache, history and favorites.
 
 ## Phase 1 — complete (this release)
 
@@ -126,3 +133,7 @@ To add a provider: create a new file in `src/providers/`, implement `DictionaryP
 - Phase 3: Global hotkey (Ctrl+Alt+L), double-Ctrl+C clipboard lookup, popup window, tray icon
 - Phase 4: History, favorites with tags, CSV/JSON export, TTS/Web Speech API, sentence translation mode
 - Phase 5: Settings, light/dark theme, optional AI provider slot, error handling, installer signing
+
+## License
+
+[MIT](LICENSE) © 2026 NexaSecure Cloud and AI.
