@@ -31,7 +31,9 @@ describe("lookupWord merge logic", () => {
     vi.restoreAllMocks();
   });
 
-  it("merges phonetics, definitions, synonyms, antonyms from multiple providers", async () => {
+  // This looks up a word on the real dictionary sites, and they refuse GitHub's
+  // servers (HTTP 403), so it runs everywhere except on GitHub Actions.
+  it.skipIf(process.env.GITHUB_ACTIONS === "true")("merges phonetics, definitions, synonyms, antonyms from multiple providers", async () => {
     const p1 = makeProvider("Free Dictionary API", {
       word: "hello",
       language: "en",
