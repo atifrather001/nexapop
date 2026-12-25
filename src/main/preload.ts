@@ -86,6 +86,8 @@ const api = {
     /** Check for Updates: the current state, and the button's action. */
     get: (): Promise<UpdateState> => ipcRenderer.invoke("updates:get"),
     act: (action: UpdateState["action"]): void => ipcRenderer.send("updates:act", action),
+    /** Closes the update window. */
+    close: (): void => ipcRenderer.send("updates:close"),
     onState: (cb: (state: UpdateState) => void): (() => void) => {
       const handler = (_e: unknown, state: UpdateState) => cb(state);
       ipcRenderer.on("updates:state", handler);

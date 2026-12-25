@@ -79,7 +79,9 @@ function showAbout(): void {
   else wc.send("app:about");
 }
 
-/* ---- Check for Updates: the work is in updates.ts; About and Settings both show its state ---- */
+/* ---- Check for Updates: the work is in updates.ts. The update window (from the menus),
+   About and Settings all show its state ---- */
+let updateWindow: BrowserWindow | null = null;
 const updater = createUpdater({
   appName: "Nexapop",
   version: app.getVersion(),
@@ -90,7 +92,9 @@ const updater = createUpdater({
   fetch: (url, init) => net.fetch(url, init),
   openPath: (file) => shell.openPath(file),
   reveal: (file) => shell.showItemInFolder(file),
-  onState: (state) => mainWindow?.webContents.send("updates:state", state),
+  onState: (state) => {
+    for (const w of [mainWindow, updateWindow]) w?.webContents.send("updates:state", state);
+  },
 });
 ipcMain.handle("updates:get", async () => updater.state());
 ipcMain.on("updates:act", (_e, action: string) => {
@@ -102,10 +106,36 @@ ipcMain.on("updates:act", (_e, action: string) => {
   }
 });
 
-/** From the menus: show the About dialog, where the progress is, and start. */
+ipcMain.on("updates:close", () => updateWindow?.close());
+
+/** From the menus: check right away and show the result in its own small window. */
 function checkForUpdates(): void {
-  showAbout();
-  if (updater.state().status !== "ready") void updater.run();
+  void updater.run();
+  if (updateWindow) {
+    updateWindow.show();
+    updateWindow.focus();
+    return;
+  }
+  updateWindow = new BrowserWindow({
+    width: 440,
+    height: 210,
+    useContentSize: true,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    show: false,
+    title: "Check for Updates",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#171B21" : "#F4F6F8",
+    autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false },
+  });
+  updateWindow.setMenu(null);
+  updateWindow.loadURL(rendererUrl().replace(/(index\.html)?$/, "").replace(/\/?$/, "/updates.html"));
+  updateWindow.once("ready-to-show", () => updateWindow?.show());
+  updateWindow.on("closed", () => {
+    updateWindow = null;
+  });
 }
 
 /** Open the main window and show the Settings dialog. */
