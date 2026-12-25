@@ -1,5 +1,6 @@
 /* Nexapop - About dialog (laid out like NexaReel's About window, in Nexapop's green theme) */
 import { useEffect, useState, type ReactNode } from "react";
+import { useUpdates } from "../hooks/useUpdates";
 
 const PUBLISHER = "NexaSecure Cloud and AI";
 const REPO = "https://github.com/atifrather001/nexapop";
@@ -84,6 +85,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [showLicenses, setShowLicenses] = useState(false);
   const [copied, setCopied] = useState(false);
+  const updates = useUpdates();
 
   useEffect(() => {
     const appApi = (window as any).nexapop?.app;
@@ -163,7 +165,27 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
             Version {info?.version || "…"}
           </div>
 
-          <div className="mt-4 text-[15px] font-semibold" style={{ color: "var(--bx-accent)" }}>
+          {updates && (
+            <div className="mt-3">
+              <button
+                type="button"
+                onClick={updates.act}
+                className="rounded-md border px-4 py-1.5 text-[13px] font-medium"
+                style={{ borderColor: "var(--bx-border)", background: "var(--bx-panel)", color: "var(--bx-text)" }}
+              >
+                {updates.state.button}
+              </button>
+              <p
+                role="status"
+                className="mt-2 min-h-[36px] text-[12.5px] leading-[18px]"
+                style={{ color: updates.state.status === "error" ? "#dc2626" : "var(--bx-text)" }}
+              >
+                {updates.state.text}
+              </p>
+            </div>
+          )}
+
+          <div className="mt-1 text-[15px] font-semibold" style={{ color: "var(--bx-accent)" }}>
             An App by {PUBLISHER}
           </div>
 

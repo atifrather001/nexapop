@@ -1,5 +1,6 @@
 /* Nexapop - Settings dialog (same look as the About window) */
 import { useEffect, useState, type ReactNode } from "react";
+import { useUpdates } from "../hooks/useUpdates";
 import { ACCENTS, DEFAULT_ACCENT, applyAccent } from "../lib/accents";
 
 type Lang = { code: string; label: string };
@@ -101,6 +102,7 @@ export function SettingsDialog({ onClose, langs, onHistoryCleared, onDefaultLang
   const [login, setLogin] = useState<{ openAtLogin: boolean; available: boolean } | null>(null);
   const [defLang, setDefLang] = useState(() => loadDefaultLang());
   const [clearStep, setClearStep] = useState<"idle" | "confirm" | "done">("idle");
+  const updates = useUpdates();
 
   useEffect(() => {
     const a = api();
@@ -294,6 +296,25 @@ export function SettingsDialog({ onClose, langs, onHistoryCleared, onDefaultLang
               </button>
             </Row>
           </Group>
+
+          {updates && (
+            <Group title="Updates">
+              <Row
+                label={`Nexapop ${updates.state.current}`}
+                hint={updates.state.text || "Downloads the newest version from GitHub and opens the installer"}
+                last
+              >
+                <button
+                  type="button"
+                  onClick={updates.act}
+                  className="rounded-md border px-3 py-1 text-[12px] font-medium"
+                  style={{ borderColor: "var(--bx-border)", background: "var(--bx-panel)", color: "var(--bx-text)" }}
+                >
+                  {updates.state.button}
+                </button>
+              </Row>
+            </Group>
+          )}
 
           <Group title="Keyboard and mouse">
             {SHORTCUTS.map((s, i) => (

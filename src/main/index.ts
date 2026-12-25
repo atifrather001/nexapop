@@ -1,5 +1,5 @@
 /* Nexapop - Electron main process */
-import { app, BrowserWindow, ipcMain, Menu, nativeTheme, powerMonitor, shell } from "electron";
+import { app, BrowserWindow, ipcMain, Menu, nativeTheme, net, powerMonitor, shell } from "electron";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
@@ -9,6 +9,8 @@ import { captureWord } from "./capture.js";
 import { PopupWindow } from "./popup.js";
 import { createTray, refreshTrayMenu } from "./tray.js";
 import { registerHotkeys } from "./hotkeys.js";
+import { createUpdater } from "./updates.js";
+import { installerName } from "./installers.js";
 import { lookupWord } from "../providers/index.js";
 import { offlineVoices, synthesize, warmUp } from "./tts.js";
 import { lookupEncyclopedia } from "../providers/wikipedia.js";
@@ -77,6 +79,35 @@ function showAbout(): void {
   else wc.send("app:about");
 }
 
+/* ---- Check for Updates: the work is in updates.ts; About and Settings both show its state ---- */
+const updater = createUpdater({
+  appName: "Nexapop",
+  version: app.getVersion(),
+  repoUrl: "https://github.com/atifrather001/nexapop",
+  platform: process.platform,
+  installerName: (version) => installerName(version, process.platform),
+  downloadsDir: () => app.getPath("downloads"),
+  fetch: (url, init) => net.fetch(url, init),
+  openPath: (file) => shell.openPath(file),
+  reveal: (file) => shell.showItemInFolder(file),
+  onState: (state) => mainWindow?.webContents.send("updates:state", state),
+});
+ipcMain.handle("updates:get", async () => updater.state());
+ipcMain.on("updates:act", (_e, action: string) => {
+  if (action === "run") void updater.run();
+  else if (action === "cancel") updater.cancel();
+  else if (action === "quit") {
+    quitting = true;
+    app.quit();
+  }
+});
+
+/** From the menus: show the About dialog, where the progress is, and start. */
+function checkForUpdates(): void {
+  showAbout();
+  if (updater.state().status !== "ready") void updater.run();
+}
+
 /** Open the main window and show the Settings dialog. */
 function showSettings(): void {
   showMain();
@@ -101,7 +132,7 @@ function buildAppMenu(): void {
         ],
       },
       { role: "windowMenu" },
-      { label: "Help", submenu: [{ label: "Settings…", click: showSettings }, { type: "separator" }, { label: "About Nexapop", click: showAbout }] },
+      { label: "Help", submenu: [{ label: "Settings…", click: showSettings }, { type: "separator" }, { label: "Check for Updates…", click: checkForUpdates }, { label: "About Nexapop", click: showAbout }] },
     ])
   );
 }
@@ -263,6 +294,7 @@ app.whenReady().then(async () => {
   createTray(__dirname, {
     openMain: showMain,
     showAbout,
+    checkForUpdates,
     showSettings,
     quit: () => { quitting = true; app.quit(); },
   });
