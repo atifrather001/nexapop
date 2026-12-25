@@ -6,6 +6,7 @@ import fs from "node:fs";
 export interface TrayActions {
   openMain: () => void;
   showAbout: () => void;
+  checkForUpdates: () => void;
   showSettings: () => void;
   quit: () => void;
 }
@@ -49,6 +50,7 @@ export function createTray(dirname: string, actions: TrayActions): Tray {
         },
         { type: "separator" },
         { label: "Settings…", click: actions.showSettings },
+        { label: "Check for Updates…", click: actions.checkForUpdates },
         { label: "About Nexapop", click: actions.showAbout },
         { label: "Quit", click: actions.quit },
       ])

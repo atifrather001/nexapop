@@ -7,6 +7,13 @@ Ctrl+Right-click a word in any app to see its meaning, synonyms and Urdu or Arab
 
 ![Nexapop](docs/screens/app.png)
 
+## Updating
+
+From version 1.2.0, click **Check for Updates** in **Settings**, in **About**, or in the tray menu. If there's a newer release, Nexapop
+downloads its installer into Downloads, checks it against the checksum GitHub publishes, and opens it. Quit Nexapop and
+follow the installer. Nexapop only looks for updates when you click. Older versions don't have the button, so
+download 1.2.0 or later once by hand.
+
 Built with **Electron + React + TypeScript + Vite + Tailwind**, with **SQLite** for cache, history and favorites.
 
 ## Phase 1 — complete (this release)

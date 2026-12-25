@@ -1,5 +1,5 @@
 /* Nexapop - Electron main process */
-import { app, BrowserWindow, ipcMain, Menu, nativeTheme, powerMonitor, shell } from "electron";
+import { app, BrowserWindow, ipcMain, Menu, nativeTheme, net, powerMonitor, shell } from "electron";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
@@ -9,6 +9,8 @@ import { captureWord } from "./capture.js";
 import { PopupWindow } from "./popup.js";
 import { createTray, refreshTrayMenu } from "./tray.js";
 import { registerHotkeys } from "./hotkeys.js";
+import { createUpdater } from "./updates.js";
+import { installerName } from "./installers.js";
 import { lookupWord } from "../providers/index.js";
 import { offlineVoices, synthesize, warmUp } from "./tts.js";
 import { lookupEncyclopedia } from "../providers/wikipedia.js";
@@ -77,6 +79,65 @@ function showAbout(): void {
   else wc.send("app:about");
 }
 
+/* ---- Check for Updates: the work is in updates.ts. The update window (from the menus),
+   About and Settings all show its state ---- */
+let updateWindow: BrowserWindow | null = null;
+const updater = createUpdater({
+  appName: "Nexapop",
+  version: app.getVersion(),
+  repoUrl: "https://github.com/atifrather001/nexapop",
+  platform: process.platform,
+  installerName: (version) => installerName(version, process.platform),
+  downloadsDir: () => app.getPath("downloads"),
+  fetch: (url, init) => net.fetch(url, init),
+  openPath: (file) => shell.openPath(file),
+  reveal: (file) => shell.showItemInFolder(file),
+  onState: (state) => {
+    for (const w of [mainWindow, updateWindow]) w?.webContents.send("updates:state", state);
+  },
+});
+ipcMain.handle("updates:get", async () => updater.state());
+ipcMain.on("updates:act", (_e, action: string) => {
+  if (action === "run") void updater.run();
+  else if (action === "cancel") updater.cancel();
+  else if (action === "quit") {
+    quitting = true;
+    app.quit();
+  }
+});
+
+ipcMain.on("updates:close", () => updateWindow?.close());
+
+/** From the menus: check right away and show the result in its own small window. */
+function checkForUpdates(): void {
+  void updater.run();
+  if (updateWindow) {
+    updateWindow.show();
+    updateWindow.focus();
+    return;
+  }
+  updateWindow = new BrowserWindow({
+    width: 440,
+    height: 210,
+    useContentSize: true,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    show: false,
+    title: "Check for Updates",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#171B21" : "#F4F6F8",
+    autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false },
+  });
+  updateWindow.setMenu(null);
+  updateWindow.loadURL(rendererUrl().replace(/(index\.html)?$/, "").replace(/\/?$/, "/updates.html"));
+  updateWindow.once("ready-to-show", () => updateWindow?.show());
+  updateWindow.on("closed", () => {
+    updateWindow = null;
+  });
+}
+
 /** Open the main window and show the Settings dialog. */
 function showSettings(): void {
   showMain();
@@ -101,7 +162,7 @@ function buildAppMenu(): void {
         ],
       },
       { role: "windowMenu" },
-      { label: "Help", submenu: [{ label: "Settings…", click: showSettings }, { type: "separator" }, { label: "About Nexapop", click: showAbout }] },
+      { label: "Help", submenu: [{ label: "Settings…", click: showSettings }, { type: "separator" }, { label: "Check for Updates…", click: checkForUpdates }, { label: "About Nexapop", click: showAbout }] },
     ])
   );
 }
@@ -263,6 +324,7 @@ app.whenReady().then(async () => {
   createTray(__dirname, {
     openMain: showMain,
     showAbout,
+    checkForUpdates,
     showSettings,
     quit: () => { quitting = true; app.quit(); },
   });

@@ -4,6 +4,7 @@
 type WordEntry = import("../shared/types").WordEntry;
 type EncyclopediaResult = import("../shared/types").EncyclopediaResult;
 type TextTranslationResult = import("../shared/types").TextTranslationResult;
+type UpdateState = import("../shared/updates").UpdateState;
 type ConversionResult = import("../shared/convert").ConversionResult;
 
 const { contextBridge, ipcRenderer } = require("electron");
@@ -80,6 +81,18 @@ const api = {
     },
     /** Opens Wikipedia / Wikidata / OpenStreetMap / Nexapop GitHub links in the default browser. */
     openExternal: (url: string): Promise<boolean> => ipcRenderer.invoke("app:openExternal", url),
+  },
+  updates: {
+    /** Check for Updates: the current state, and the button's action. */
+    get: (): Promise<UpdateState> => ipcRenderer.invoke("updates:get"),
+    act: (action: UpdateState["action"]): void => ipcRenderer.send("updates:act", action),
+    /** Closes the update window. */
+    close: (): void => ipcRenderer.send("updates:close"),
+    onState: (cb: (state: UpdateState) => void): (() => void) => {
+      const handler = (_e: unknown, state: UpdateState) => cb(state);
+      ipcRenderer.on("updates:state", handler);
+      return () => ipcRenderer.removeListener("updates:state", handler);
+    },
   },
   theme: {
     /** "light" | "dark" | "system" (Match Windows). */
